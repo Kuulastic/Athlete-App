@@ -100,14 +100,26 @@
         <div class="builder-layout">
           <section class="panel builder-workouts-panel">
             <div class="section-heading compact"><div><span class="eyebrow">YOUR CUSTOM WORKOUTS</span><h3>Manage workouts</h3></div><button id="builder-new-workout" class="primary small" type="button">New workout</button></div>
+            <div class="builder-preset-tools">
+              <label class="builder-field">Save existing workout as preset<select id="builder-preset-workout" class="field-input"></select></label>
+              <button id="builder-save-preset" class="secondary" type="button">Save preset</button>
+              <label class="builder-field">Saved presets<select id="builder-preset-select" class="field-input"></select></label>
+              <div class="builder-row-actions"><button id="builder-create-from-preset" class="secondary" type="button">Create workout</button><button id="builder-export-preset" class="secondary" type="button">Export</button><label class="secondary file-button">Import<input id="builder-import-preset" type="file" accept="application/json"></label></div>
+            </div>
             <div id="builder-workout-list" class="builder-workout-list"></div>
+            <div class="builder-deleted-workouts">
+              <div class="section-heading compact"><div><span class="eyebrow">DELETED BUILT-IN WORKOUTS</span><h3>Restore workouts</h3></div><button id="builder-restore-all-builtins" class="secondary" type="button">Restore all</button></div>
+              <div id="builder-deleted-workout-list" class="builder-deleted-workout-list"></div>
+            </div>
           </section>
-          <section class="panel builder-editor-panel">
+          <section class="panel builder-editor-panel" id="builder-editor-panel">
             <span class="eyebrow">WORKOUT EDITOR</span><h3 id="builder-workout-heading">Create a workout</h3>
             <form id="builder-workout-form">
               <label class="builder-field">Workout name<input id="builder-workout-name" class="field-input" maxlength="80" required></label>
               <label class="builder-field">Description <span class="muted tiny">Optional</span><textarea id="builder-workout-description" class="field-input" maxlength="400" rows="2"></textarea></label>
               <label class="builder-field">Scheduled day<select id="builder-workout-day" class="field-input"><option value="">Unscheduled</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+              <label class="builder-field">Requested workout time <span class="muted tiny">Optional</span><input id="builder-workout-time" class="field-input" type="number" min="10" max="360" step="5" placeholder="Minutes"></label>
+              <div id="builder-time-preview" class="builder-time-preview" aria-live="polite"></div>
               <div class="section-heading compact"><div><span class="eyebrow">WORKOUT STRUCTURE</span><h3>Sections and exercises</h3></div><button id="builder-add-section" class="secondary" type="button">Add section</button></div>
               <div id="builder-sections" class="builder-sections"></div>
               <div class="builder-add-exercise">
@@ -122,6 +134,10 @@
             <div class="section-heading compact"><div><span class="eyebrow">REUSABLE MOVEMENTS</span><h3>Exercise library</h3></div><button id="builder-new-exercise" class="primary small" type="button">New exercise</button></div>
             <div class="builder-library-filters"><label class="builder-field">Search<input id="builder-library-search" class="field-input" type="search" placeholder="Exercise name"></label><label class="builder-field">Category<select id="builder-library-category" class="field-input"><option value="">All categories</option></select></label></div>
             <div id="builder-exercise-list" class="builder-exercise-list"></div>
+            <div class="builder-page-nav" aria-label="Workout editor page navigation">
+              <button id="builder-page-top" type="button" aria-label="Go to top" title="Go to top">↑</button>
+              <button id="builder-page-bottom" type="button" aria-label="Go to bottom" title="Go to bottom">↓</button>
+            </div>
             <form id="builder-exercise-form" hidden>
               <div class="section-heading compact"><div><span class="eyebrow">EXERCISE DETAILS</span><h3 id="builder-exercise-heading">Create an exercise</h3></div></div>
               <label class="builder-field">Exercise name<input id="builder-exercise-name" class="field-input" maxlength="80" required></label>
@@ -129,12 +145,23 @@
               <label class="builder-field">Instructions<textarea id="builder-exercise-instructions" class="field-input" maxlength="1200" rows="4" placeholder="Describe setup, movement, and useful technique cues."></textarea></label>
               <div class="builder-numeric-fields"><label class="builder-field">Sets<input id="builder-exercise-sets" class="field-input" type="number" min="1" max="30" value="3"></label><label class="builder-field">Reps / hold<input id="builder-exercise-reps" class="field-input" maxlength="30" placeholder="e.g. 8-12"></label><label class="builder-field">Duration per set (seconds)<input id="builder-exercise-duration" class="field-input" type="number" min="1" max="3600" step="1" placeholder="If no reps"></label><label class="builder-field">Rest (seconds)<input id="builder-exercise-rest" class="field-input" type="number" min="0" max="600" step="5" value="90"></label></div>
               <label class="builder-field">Optional weight / load<input id="builder-exercise-weight" class="field-input" maxlength="60" placeholder="e.g. bodyweight or 20 kg"></label>
+              <div class="builder-alternation-section">
+                <button id="builder-exercise-alternating" type="button" class="secondary" aria-expanded="false">Add Alternating Exercise</button>
+                <div id="builder-alternating-fields" class="builder-alternation-panel" hidden></div>
+              </div>
               <div class="builder-field"><span>Exercise image</span><button id="builder-upload-image" class="secondary" type="button">Upload Exercise Image</button><input id="builder-exercise-image" class="builder-file-input" type="file" aria-label="Choose an exercise image" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"><span class="muted tiny">Choose JPG, JPEG, PNG, or WEBP. The image is stored on this device.</span></div>
               <div id="builder-image-preview" class="builder-image-preview" hidden></div>
               <div class="builder-image-actions"><button id="builder-remove-image" class="secondary" type="button" hidden>Remove image</button></div>
               <div class="builder-form-actions"><button class="primary" type="submit">Save exercise</button><button id="builder-cancel-exercise" class="secondary" type="button">Cancel</button></div>
             </form>
+            <div id="builder-new-exercise-target" class="builder-new-exercise-target" hidden>
+              <span class="eyebrow">ADD TO WORKOUT</span>
+              <label class="builder-field">Workout<select id="builder-new-exercise-workout" class="field-input"></select></label>
+              <label class="builder-field">Section<select id="builder-new-exercise-section" class="field-input"></select></label>
+              <button id="builder-add-new-exercise" class="primary small" type="button">Add to workout</button>
+            </div>
           </section>
+          <div class="builder-bottom-actions"><button id="builder-new-workout-bottom" class="primary" type="button">Create New Workout</button></div>
         </div>
       </section>
 
@@ -177,7 +204,7 @@
             <div id="bodyweight-chart" class="progress-chart" role="img" aria-label="Bodyweight history graph"></div>
             <div id="bodyweight-history" class="progress-history"></div>
           </section>
-          <section class="panel progress-panel benchmark-settings"><span class="eyebrow">REFERENCE LEVELS</span><h3>Strength benchmark multipliers</h3><p class="muted progress-explanation">Relative load = recorded external load ÷ latest bodyweight. Target load = latest bodyweight × the level multiplier. Repetitions are shown but are not converted into estimated maxes. Edit these rough references to suit your training; they are not validated dunking thresholds.</p><div id="benchmark-editor" class="benchmark-editor"></div><button class="secondary" id="save-benchmarks">Save benchmark levels</button></section>
+          <section class="panel progress-panel benchmark-settings"><span class="eyebrow">REFERENCE LEVELS</span><h3>Strength benchmark multipliers</h3><p class="muted progress-explanation">Relative load = recorded external load ÷ latest bodyweight. Target load = latest bodyweight × the level multiplier. Repetitions are shown but are not converted into estimated maxes. Edit these rough references to suit your training; they are not validated dunking thresholds.</p><div id="benchmark-editor" class="benchmark-editor"></div><div class="benchmark-exercise-manager"><span class="eyebrow">EXERCISES INCLUDED</span><div id="benchmark-exercise-manager"></div></div><button class="secondary" id="save-benchmarks">Save benchmark levels</button></section>
         </div>
         <div class="section-heading progress-lifts-heading"><div><span class="eyebrow">STRENGTH DEVELOPMENT</span><h3>Lift history and estimated reference targets</h3></div></div>
         <p class="muted progress-explanation">Record the external load used for the listed reps. Bulgarian split squats are recorded per hand; other lifts are recorded as total external load. Trap bar jumps are kept separate from regular strength lifts: use controlled, fast reps and appropriate technique rather than chasing heavier loads.</p>
@@ -190,7 +217,8 @@
         <div class="settings-grid">
           <div class="panel settings-panel">
             <span class="eyebrow">WEEK ROTATION</span><h3>Training week</h3>
-            <div class="setting-row"><div><strong id="training-week-setting-label">Current week: A</strong><small>Automatically alternates each Monday. Correct this if your schedule needs it.</small></div><div class="setting-input"><select id="training-week-select" aria-label="Current training week"><option value="A">Week A</option><option value="B">Week B</option></select></div></div>
+            <div class="setting-row"><div><strong id="training-week-setting-label">Current week: A</strong><small>Automatically alternates each Monday. Correct this if your schedule needs it.</small></div><div class="setting-input"><select id="training-week-select" aria-label="Current training week"><option value="A">Week A</option><option value="B">Week B</option><option value="C">Week C</option><option value="D">Week D</option></select></div></div>
+            <div class="setting-row"><div><strong>Dashboard workout order</strong><small>Changes display order only; workout assignments stay unchanged.</small></div><div class="setting-input"><select id="week-start-day" aria-label="Start of week"><option value="Monday">Monday first</option><option value="Sunday">Sunday first</option></select></div></div>
           </div>
           <div class="panel settings-panel">
             <span class="eyebrow">REST PERIODS</span><h3>Default rest settings</h3>
@@ -218,6 +246,24 @@
       <button class="modal-close" id="modal-close" aria-label="Close">×</button>
       <div class="modal-content" id="modal-content"></div>
     </div>
+  </div>
+
+  <div id="delete-built-in-workout-modal" class="modal-backdrop delete-workout-backdrop" hidden>
+    <section class="delete-workout-modal" role="dialog" aria-modal="true" aria-labelledby="delete-built-in-workout-title" aria-describedby="delete-built-in-workout-description" tabindex="-1">
+      <div class="delete-workout-modal-heading">
+        <span class="delete-workout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v6m4-6v6"/></svg></span>
+        <div>
+          <span class="eyebrow">WORKOUT MANAGEMENT</span>
+          <h2 id="delete-built-in-workout-title">Delete Workout?</h2>
+        </div>
+      </div>
+      <p class="delete-workout-name" id="delete-built-in-workout-name"></p>
+      <p class="delete-workout-description" id="delete-built-in-workout-description">This workout will be removed from your workout lists. You can restore it later without losing your edits.</p>
+      <div class="delete-workout-actions">
+        <button id="cancel-delete-built-in-workout" class="secondary" type="button">Cancel</button>
+        <button id="confirm-delete-built-in-workout" class="delete-workout-confirm" type="button">Delete Workout</button>
+      </div>
+    </section>
   </div>
 
   <section class="session-timer-popup" id="session-timer-popup" aria-label="Overall session timer" hidden>

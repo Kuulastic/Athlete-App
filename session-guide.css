@@ -2,6 +2,7 @@
 .setting-input select{width:90px;background:#0e1824;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px}
 .timer-top .timer-state{margin:0}
 .session-timer-popup,.session-timer-reopen{position:fixed;z-index:19;top:16px;right:16px}
+.session-timer-header{cursor:move;touch-action:none}
 .session-timer-popup{width:min(330px,calc(100vw - 32px));padding:15px 16px 13px;background:linear-gradient(160deg,#1c2a38,#121c28);border:1px solid #526b80;border-radius:15px;box-shadow:0 12px 40px #0008}
 .session-timer-popup[hidden],.session-timer-reopen[hidden]{display:none}
 .session-timer-header,.session-timer-actions,.session-timer-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -24,3 +25,4 @@
 .session-timer-popup.minimized .session-timer-expand{display:block}
 .session-timer-reopen{border:1px solid #526b80;border-radius:12px;background:#1c2a38;color:var(--text);padding:11px 14px;font-size:11px;font-weight:800;box-shadow:0 8px 28px #0007}
 @media(max-width:760px){.week-pill{padding:8px 10px}.session-timer-popup,.session-timer-reopen{top:10px;right:10px}.session-timer-popup{padding:13px}.session-timer-popup.minimized{width:min(230px,calc(100vw - 20px))}}
+@media(pointer:coarse){.session-timer-header{min-height:32px}.session-timer-popup{max-height:calc(100dvh - 20px)}}
